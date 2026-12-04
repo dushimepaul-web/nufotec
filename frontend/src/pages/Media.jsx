@@ -1,7 +1,7 @@
 // Médias — conversion de Home_page/Media_View.php : mêmes sections (recherche, menu Accueil / Tendances / Actualités /
 // Témoignages, catégories, grille de médias, témoignages en vidéo dans une fenêtre, état vide), au design du site.
 // Le choix est dans l'adresse (?rubrique=&categorie=&q=&tri=&page=) : un lien filtré peut être partagé.
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { formatDate } from '../lib/format'
 import { CATEGORIES, ICON } from '../lib/media'
@@ -100,6 +100,7 @@ export default function Media() {
   const tri = params.get('tri') ?? 'recent'
   const [search, setSearch] = useState(q)
   const [menuOpen, setMenuOpen] = useState(false)
+  const menuRef = useRef(null)
   const [toast, setToast] = useState('')
   useEffect(() => {
     if (!toast) return undefined
@@ -129,6 +130,15 @@ export default function Media() {
   const items = medias.data?.items ?? []
   const meta = medias.data?.meta
 
+  // Téléphone : le menu est une rangée qui défile horizontalement ; la rubrique choisie est ramenée au centre
+  useEffect(() => {
+    const row = menuRef.current
+    const active = row?.querySelector('button.active')
+    if (!row || !active || row.scrollWidth <= row.clientWidth) return
+    const left = active.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft
+    row.scrollTo({ left: left - (row.clientWidth - active.offsetWidth) / 2, behavior: 'smooth' })
+  }, [rubrique, categorie, q])
+
   const choose = (changes) => { setMenuOpen(false); if ('rubrique' in changes && changes.rubrique !== '') setSearch(''); update(changes) }
   const clear = () => { setSearch(''); update({ q: '', categorie: '' }) }
   const section = SECTIONS.find(([k]) => k === rubrique) ?? SECTIONS[0]
@@ -153,7 +163,7 @@ export default function Media() {
           <button type="button" className="md_side-toggle" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>
             <i className={`bi ${catLabel ? ICON[categorie] : section[1]}`}></i> {catLabel ?? section[2]} <i className="bi bi-chevron-down ms-auto"></i>
           </button>
-          <div className="md_side-body">
+          <div className="md_side-body" ref={menuRef}>
             <nav className="md_menu">
               {SECTIONS.map(([key, icon, label]) => (
                 <button key={key || 'accueil'} type="button" className={rubrique === key && !categorie && !q ? 'active' : ''}
