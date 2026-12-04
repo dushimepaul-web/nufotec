@@ -62,7 +62,7 @@ class Social extends MY_Controller {
             'icon_class' => $this->input->post('icon_class') ?: 'bi',
             'display_order' => $this->input->post('display_order') ?: 0,
             'is_active' => $this->input->post('is_active') ? 1 : 0,
-            'target_blank' => $this->input->post('target_blank') ? 1 : 1,
+            'target_blank' => $this->input->post('target_blank') ? 1 : 0,
             'created_at' => date('Y-m-d H:i:s'),
             'updated_at' => date('Y-m-d H:i:s')
         );

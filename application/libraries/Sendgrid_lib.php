@@ -44,9 +44,14 @@ class Sendgrid_lib {
         }
 
         try {
+            // Configuration Gmail SMTP
             $config = array(
-                'protocol' => 'sendmail',
-                'mailpath' => '/usr/sbin/sendmail',
+                'protocol' => 'smtp',
+                'smtp_host' => getenv('SMTP_HOST') ?: 'smtp.gmail.com',
+                'smtp_port' => getenv('SMTP_PORT') ?: 587,
+                'smtp_user' => getenv('SMTP_USER') ?: 'nufotecburundi2026@gmail.com',
+                'smtp_pass' => str_replace(' ', '', getenv('SMTP_PASS') ?: ''),
+                'smtp_crypto' => 'tls',
                 'charset' => 'utf-8',
                 'mailtype' => 'html',
                 'newline' => "\r\n",
@@ -56,7 +61,9 @@ class Sendgrid_lib {
 
             $this->CI->email->initialize($config);
             $this->CI->email->clear();
-            $this->CI->email->from($this->from_email, $this->from_name);
+            $from_email = getenv('SMTP_FROM') ?: 'nufotecburundi2026@gmail.com';
+            $from_name = getenv('SMTP_FROM_NAME') ?: 'NUFOTEC BURUNDI';
+            $this->CI->email->from($from_email, $from_name);
             $this->CI->email->to($to);
             $this->CI->email->subject($subject);
             $this->CI->email->message($message);

@@ -879,8 +879,8 @@ public function categoriepro()
             'customer_city' => $customer_city,
             'customer_address' => $customer_address,
             'customer_notes' => $customer_notes,
-            'product_title' => $product->title,
-            'product_price' => $product->price,
+            'product_title' => $product['title'],
+            'product_price' => $product['price'],
             'order_status' => 'pending',
             'ip_address' => $this->input->ip_address(),
             'user_agent' => $this->agent->agent_string(),
@@ -893,8 +893,8 @@ public function categoriepro()
         if ($order_id) {
             // Générer le message WhatsApp
             $whatsapp_message = "*NOUVELLE COMMANDE NUFOTEC*%0A%0A";
-            $whatsapp_message .= "*Produit:* {$product->title}%0A";
-            $whatsapp_message .= "*Prix:* {$product->price} BIF%0A";
+            $whatsapp_message .= "*Produit:* {$product['title']}%0A";
+            $whatsapp_message .= "*Prix:* {$product['price']} BIF%0A";
             $whatsapp_message .= "*Client:* {$customer_name}%0A";
             $whatsapp_message .= "*Téléphone:* {$customer_phone}%0A";
             $whatsapp_message .= "*Pays:* {$customer_country}%0A";
@@ -993,10 +993,10 @@ public function categoriepro()
         }
         
         $message = "*NUFOTEC BURUNDI - Information produit*%0A%0A";
-        $message .= "*Produit:* {$product->title}%0A";
-        $message .= "*Prix:* {$product->price} BIF%0A";
+        $message .= "*Produit:* {$product['title']}%0A";
+        $message .= "*Prix:* {$product['price']} BIF%0A";
         $message .= "%0A";
-        $message .= "https://nufotec.bi/produits/{$product->slug}%0A%0A";
+        $message .= "https://nufotec.bi/produits/{$product['slug']}%0A%0A";
         $message .= "Pour plus d'informations, contactez-nous!";
         
         $phone = !empty($customer_phone) ? $customer_phone : '68862945';
@@ -1006,6 +1006,27 @@ public function categoriepro()
             'whatsapp_url' => "https://wa.me/{$phone}?text={$message}",
             'message' => $message
         ]);
+    }
+
+    /**
+     * GET /api/mobile/socialmedia
+     * Récupérer les liens des réseaux sociaux actifs
+     */
+    public function linkmedia()
+    {
+        $links = $this->db->query("
+            SELECT id, platform, label, url, icon_name, icon_class, display_order, target_blank
+            FROM social_links
+            WHERE is_active = 1
+            ORDER BY display_order ASC
+        ")->result_array();
+
+        $this->output
+            ->set_content_type('application/json')
+            ->set_output(json_encode([
+                'success' => true,
+                'data' => $links
+            ]));
     }
 
     /**
@@ -1138,6 +1159,18 @@ $settings = [
                     $this->arraySetNested($settings, $key, $row['setting_value']);
                 }
             }
+        }
+
+        // Récupérer les liens sociaux actifs
+        if ($this->db->table_exists('social_links')) {
+            $settings['social_media'] = $this->db->query("
+                SELECT id, platform, label, url, icon_name, icon_class, display_order, target_blank
+                FROM social_links
+                WHERE is_active = 1
+                ORDER BY display_order ASC
+            ")->result_array();
+        } else {
+            $settings['social_media'] = [];
         }
 
         $this->output

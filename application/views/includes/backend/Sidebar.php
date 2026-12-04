@@ -252,7 +252,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
                         
                         <li class="nav-item"><a href="<?= base_url('Newsletter') ?>" class="nav-link <?= $this->uri->segment(1) == 'Newsletter' ? 'active' : '' ?>"><i class="nav-icon bi bi-circle"></i><p>Newsletter</p></a></li>
                         <li class="nav-item"><a href="<?= base_url('contact_us/Contact_Us') ?>" class="nav-link <?= $this->uri->segment(1) == 'contact_us' ? 'active' : '' ?>"><i class="nav-icon bi bi-circle"></i><p>Contact_us</p></a></li>
-                       
+                        <li class="nav-item"><a href="<?= base_url('social') ?>" class="nav-link <?= $this->uri->segment(1) == 'social' ? 'active' : '' ?>"><i class="nav-icon bi bi-circle"></i><p>Social Links</p></a></li>
                         <li class="nav-item"><a href="<?= base_url('Mode_payement') ?>" class="nav-link <?= $this->uri->segment(1) == 'Mode_payement' ? 'active' : '' ?>"><i class="nav-icon bi bi-circle"></i><p>Mode_payement</p></a></li>
                         <li class="nav-item"><a href="<?= base_url('Configurations') ?>" class="nav-link <?= $this->uri->segment(1) == 'Configurations' ? 'active' : '' ?>"><i class="nav-icon bi bi-circle"></i><p>Paramètres</p></a></li>
                     </ul>

@@ -210,7 +210,7 @@ class Contact extends Public_Controller
     {    
         try {
             $site_name = $this->Model->get_setting('site_name', 'Nufotec');
-            $admin_email = $this->Model->get_setting('admin_email', 'info@nufotec.com');
+            $admin_email = $this->Model->get_setting('admin_email', 'nufotecburundi2026@gmail.com');
 
             // 1. Email à l'administrateur
             $admin_message = "

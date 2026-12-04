@@ -457,8 +457,8 @@ $route['api/mobile/playlists'] = 'Api/Mobile/playlists';
 // application/config/routes.php
 $route['api/mobile/record-view'] = 'Api/Mobile/recordViewApi';
 $route['api/mobile/settings'] = 'Api/Mobile/settings';
-
-
+$route['api/mobile/temoignages'] = 'Api/Mobile/temoignages';
+$route['api/mobile/notifications'] = 'Api/Mobile/notifications';
 
 
 

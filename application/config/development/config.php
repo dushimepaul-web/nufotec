@@ -471,6 +471,7 @@ $config['csrf_exclude_uris'] = array(
     'chatbot/request_human',
     'chatbot/history',
     'chatbot/upload',
+    'api/mobile/.*',
 );
 
 /*

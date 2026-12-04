@@ -21,10 +21,14 @@ class Cpanel_email_lib {
     }
     
     public function send_email($to, $subject, $message) {
-        // Configuration pour sendmail (standard sur cPanel)
+        // Configuration Gmail SMTP
         $config = array(
-            'protocol' => 'sendmail',
-            'mailpath' => '/usr/sbin/sendmail',
+            'protocol' => 'smtp',
+            'smtp_host' => getenv('SMTP_HOST') ?: 'smtp.gmail.com',
+            'smtp_port' => getenv('SMTP_PORT') ?: 587,
+            'smtp_user' => getenv('SMTP_USER') ?: 'nufotecburundi2026@gmail.com',
+            'smtp_pass' => str_replace(' ', '', getenv('SMTP_PASS') ?: ''),
+            'smtp_crypto' => 'tls',
             'charset' => 'utf-8',
             'mailtype' => 'html',
             'newline' => "\r\n",
@@ -33,8 +37,10 @@ class Cpanel_email_lib {
         );
         
         $this->CI->email->initialize($config);
-        $this->CI->email->clear(); // Important: nettoie les donnÃ©es prÃ©cÃ©dentes
-        $this->CI->email->from($this->from_email, $this->from_name);
+        $this->CI->email->clear();
+        $from_email = getenv('SMTP_FROM') ?: 'nufotecburundi2026@gmail.com';
+        $from_name = getenv('SMTP_FROM_NAME') ?: 'NUFOTEC BURUNDI';
+        $this->CI->email->from($from_email, $from_name);
         $this->CI->email->to($to);
         $this->CI->email->subject($subject);
         $this->CI->email->message($message);
@@ -54,7 +60,7 @@ class Cpanel_email_lib {
     
 public function send_otp_code($to, $user_name, $otp_code, $type = 'reset')
 {
-    $subject = 'Code de vÃ©rification - NUFOTEC';
+    $subject = 'Code de vérification - NUFOTEC';
 
     // Informations du site
     $site_logo = $this->CI->Model->get_setting('site_logo');
@@ -67,7 +73,7 @@ public function send_otp_code($to, $user_name, $otp_code, $type = 'reset')
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>' . htmlspecialchars($site_name) . ' - Code de vÃ©rification</title>
+        <title>' . htmlspecialchars($site_name) . ' - Code de vérification</title>
         <style>
             * {
                 margin: 0;
@@ -228,7 +234,7 @@ public function send_otp_code($to, $user_name, $otp_code, $type = 'reset')
                 <div class="message-text">';
     
     if ($type == 'reset') {
-        $message .= 'Nous avons reÃ§u une demande de rÃ©initialisation de votre mot de passe.';
+        $message .= 'Nous avons reçu une demande de réinitialisation de votre mot de passe.';
     } else {
         $message .= 'Merci de confirmer votre adresse email.';
     }
@@ -236,18 +242,18 @@ public function send_otp_code($to, $user_name, $otp_code, $type = 'reset')
     $message .= '</div>
                 
                 <div class="code-box">
-                    <div class="code-label">CODE DE VÃ‰RIFICATION</div>
+                    <div class="code-label">CODE DE VÉRIFICATION</div>
                     <div class="code">' . $otp_code . '</div>
                     <div class="expiry">Ce code expire dans 15 minutes</div>
                 </div>
                 
                 <div class="warning">
-                    Si vous n\'Ãªtes pas Ã  l\'origine de cette demande, ignorez cet email. Aucune modification ne sera apportÃ©e Ã  votre compte.
+                    Si vous n\'êtes pas à l\'origine de cette demande, ignorez cet email. Aucune modification ne sera apportée à votre compte.
                 </div>
             </div>
             
             <div class="footer">
-                <div class="footer-text">Â© ' . date('Y') . ' ' . htmlspecialchars($site_name) . ' - Tous droits rÃ©servÃ©s</div>';
+                <div class="footer-text">© ' . date('Y') . ' ' . htmlspecialchars($site_name) . ' - Tous droits réservés</div>';
     
     if (!empty($logo_url)) {
         $message .= '
@@ -268,7 +274,7 @@ public function send_otp_code($to, $user_name, $otp_code, $type = 'reset')
 
 
     
-    // VÃ©rifier si l'email est valide
+    // Vérifier si l'email est valide
     public function validate_email($email) {
         return filter_var($email, FILTER_VALIDATE_EMAIL);
     }
@@ -276,7 +282,7 @@ public function send_otp_code($to, $user_name, $otp_code, $type = 'reset')
     // Tester la configuration email
     public function test_email($to) {
         $test_subject = 'Test de configuration NUFOTEC';
-        $test_message = '<h2>âœ… Test rÃ©ussi !</h2><p>Votre serveur email est correctement configurÃ©.</p>';
+        $test_message = '<h2>✅ Test réussi !</h2><p>Votre serveur email est correctement configuré.</p>';
         return $this->send_email($to, $test_subject, $test_message);
     }
 }
