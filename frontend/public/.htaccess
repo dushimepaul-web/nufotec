@@ -16,6 +16,7 @@ RewriteRule ^ index.html [L]
 
 Options -Indexes
 AddType image/webp .webp
+AddType application/manifest+json .webmanifest
 
 <IfModule mod_headers.c>
   # Sécurité : pas d'affichage dans une iframe d'un autre site, pas de devinette du type de fichier
@@ -33,6 +34,12 @@ AddType image/webp .webp
   # Les pages HTML sont toujours revalidées : une nouvelle version du site est visible tout de suite
   <FilesMatch "\.html$">
     Header set Cache-Control "no-cache"
+  </FilesMatch>
+  # Service worker (consultation hors connexion) et manifeste : toujours revalidés, sinon une nouvelle version
+  # du site ne serait pas vue par les visiteurs qui l'ont déjà ouvert
+  <FilesMatch "^(sw\.js|manifest\.webmanifest)$">
+    Header set Cache-Control "no-cache"
+    Header set Service-Worker-Allowed "/"
   </FilesMatch>
   <FilesMatch "\.(jpe?g|png|webp|svg|ico)$">
     Header set Cache-Control "public, max-age=604800"

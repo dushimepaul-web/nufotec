@@ -6,8 +6,9 @@ import { flush, onOutboxChange, pendingCount } from './outbox'
 import './network-banner.css'
 
 const TEXT = {
-  offline: ['bi-wifi-off', 'Pas de connexion internet. Vos demandes partiront dès son retour.'],
+  offline: ['bi-wifi-off', 'Pas de connexion internet : vous consultez la dernière version enregistrée. Vos demandes partiront dès son retour.'],
   slow: ['bi-hourglass-split', 'Connexion lente… nous réessayons automatiquement.'],
+  stale: ['bi-hourglass-split', 'Connexion lente : affichage de la dernière version enregistrée, mise à jour en cours.'],
   unreachable: ['bi-cloud-slash', 'Le serveur ne répond pas pour le moment. Nous réessayons.'],
   back: ['bi-check2-circle', 'Connexion rétablie.'],
 }

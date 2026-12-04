@@ -27,6 +27,11 @@ AddType image/webp .webp
   <FilesMatch "\.(jpe?g|png|webp)$">
     Header append Vary Accept
   </FilesMatch>
+  # Site public hors connexion : le service worker du site (autre adresse) peut garder ces images publiques
+  # sur l'appareil. Lecture seule, aucun cookie : sans risque pour des fichiers déjà publics.
+  <FilesMatch "\.(jpe?g|png|webp|gif|svg)$">
+    Header set Access-Control-Allow-Origin "*"
+  </FilesMatch>
 </IfModule>
 
 # Rapidité : images, audios et vidéos gardés en cache par le navigateur (les noms de fichiers sont uniques :

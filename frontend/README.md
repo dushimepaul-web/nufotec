@@ -43,3 +43,20 @@ RewriteRule ^ /index.html [L]
 - **Icônes** : `src/styles/icons/` contient une petite police (~20 Ko) avec les icônes utilisées par le code ; la police
   complète (131 Ko) n'est téléchargée que si une page affiche une autre icône (choisie dans l'administration).
   Après avoir ajouté des icônes `bi-…` au code : `pip install fonttools brotli` puis `python scripts/build_icons.py`.
+
+## Hors connexion (site public)
+
+Un visiteur qui a déjà ouvert le site peut le consulter **sans connexion** (service worker, production seulement) :
+
+- `sw/service-worker.js` est le modèle ; `npm run build` le copie dans `dist/sw.js` avec la liste des fichiers du
+  site public (code, styles, polices, pages chargées à la demande) et l'adresse de l'API (`VITE_API_URL`).
+- Pages : réseau d'abord, sinon l'application enregistrée. API publique (GET sans compte) : réseau d'abord ; sans
+  réseau, ou au-delà de 5 s si une réponse est déjà enregistrée, la dernière réponse (en-tête `X-Nufotec-Cache`) et le
+  bandeau « dernière version enregistrée ». Images déjà vues : gardées (250 au plus).
+- `src/shared/offline.js` enregistre le service worker et met de côté, en tâche de fond (toutes les 6 h au plus), les
+  listes principales : boutique, médiathèque, actualités, médecins, FAQ… Si une page change ses paramètres d'API,
+  mettre à jour la liste `WARMUP`.
+- Jamais enregistrés : administration (`/admin`, `/medecin`, `/login`), requêtes avec compte, audio/vidéo, envois.
+- Exige HTTPS en ligne (ou `localhost`). Test : `npm run build && npm run preview`, puis DevTools → Application →
+  Service workers, et Network → Offline.
+- Les images de l'API sont gardées grâce à `Access-Control-Allow-Origin: *` dans `backend/attachments/.htaccess`.

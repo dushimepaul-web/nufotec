@@ -1,7 +1,9 @@
 // Résilience réseau commune au site public et à l'administration (connexions lentes ou coupées) :
 //  - nouvelles tentatives automatiques (coupure, délai dépassé, serveur occupé) avec attente croissante ;
 //  - même Idempotency-Key à chaque tentative ET pour un même formulaire envoyé deux fois (10 min) : pas de doublon ;
-//  - état du réseau diffusé (hors ligne / lent / rétabli) pour le bandeau d'information.
+//  - état du réseau diffusé (hors ligne / lent / rétabli) pour le bandeau d'information ;
+//  - réponses servies par le service worker (site public hors connexion, voir shared/offline.js) : en-tête
+//    X-Nufotec-Cache = dernière version enregistrée ; X-Nufotec-Offline = rien d'enregistré pour cette adresse.
 
 const SLOW_MS = 6000            // au-delà : « connexion lente »
 const MAX_RETRIES = 3           // en plus du premier essai
@@ -17,6 +19,13 @@ export function networkState() { return state }
 export function onNetworkChange(fn) {
   listeners.add(fn)
   return () => listeners.delete(fn)
+}
+
+const isOffline = () => typeof navigator !== 'undefined' && navigator.onLine === false
+
+/** Réponse venue de l'appareil (service worker) et non du serveur : « offline » ou « stale » (réseau trop lent). */
+export function cachedKind(res) {
+  return res?.headers?.['x-nufotec-cache'] || null
 }
 
 function setState(next) {
@@ -84,7 +93,9 @@ export function installResilience(http) {
   http.interceptors.response.use(
     (res) => {
       clearTimeout(res.config._slowTimer)
-      if (state !== 'ok') setState('ok')
+      const cached = cachedKind(res)
+      if (cached) setState(cached === 'offline' || isOffline() ? 'offline' : 'stale')
+      else if (state !== 'ok') setState('ok')
       return res
     },
     async (err) => {
@@ -92,11 +103,14 @@ export function installResilience(http) {
       if (!config) throw err
       clearTimeout(config._slowTimer)
       const status = err.response?.status ?? 0
-      const network = !err.response                              // coupure, délai dépassé, serveur injoignable
+      // service worker : pas de réseau et rien d'enregistré -> traité comme une coupure
+      const swOffline = err.response?.headers?.['x-nufotec-offline'] === '1'
+      const network = !err.response || swOffline                 // coupure, délai dépassé, serveur injoignable
       const retryable = network || RETRY_STATUS.includes(status)
       const safe = (config.method || 'get').toLowerCase() === 'get' || Boolean(config.headers?.['Idempotency-Key'])
       config._attempt = config._attempt ?? 0
-      if (retryable && safe && config._attempt < MAX_RETRIES && !config.noRetry) {
+      // téléphone hors ligne et contenu jamais enregistré : inutile de faire patienter, on le dit tout de suite
+      if (retryable && safe && config._attempt < MAX_RETRIES && !config.noRetry && !(swOffline && isOffline())) {
         if (network) setState(typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'slow')
         await waitOnline()
         await wait(retryDelay(config._attempt, err))
